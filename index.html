@@ -21,12 +21,35 @@
             50% { transform: translateY(-4px); }
         }
         .cute-float { animation: floatSlow 2.6s ease-in-out infinite; }
+
+        /* 專屬 PDF 列印排版樣式（自動隱藏網頁遊戲 UI，輸出乾淨 A4 白底黑字報告） */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-report-area {
+                display: block !important;
+                width: 100% !important;
+                color: #111827 !important;
+                font-family: 'Times New Roman', 'PingFang HK', 'Microsoft JhengHei', serif !important;
+            }
+            .print-section {
+                page-break-inside: avoid;
+                margin-bottom: 24px;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
     <!-- 遊戲化頂部導覽列 + RPG 工程師等級條 (嚴格 4 色：深炭黑 / 深灰 / 純白灰 / 地盤琥珀黃) -->
-    <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 sticky top-0 z-30 shadow-md">
+    <header class="no-print bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 sticky top-0 z-30 shadow-md">
         <div class="max-w-4xl mx-auto flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
@@ -65,7 +88,7 @@
     </header>
 
     <!-- 主內容區 (由上至下：Input 最高 -> 資源庫 -> Record & 3D Result 最低) -->
-    <main class="flex-1 max-w-4xl w-full mx-auto p-4 flex flex-col gap-6">
+    <main class="no-print flex-1 max-w-4xl w-full mx-auto p-4 flex flex-col gap-6">
 
         <!-- ======================================================= -->
         <!-- 1. 階段一：最頂部 INPUT 區 (加號按鈕 + 3 欄簡易輸入)      -->
@@ -176,11 +199,12 @@
         <!-- 3. 最底部：個人 RECORD 與 3D MINECRAFT RESULT 總覽       -->
         <!-- ======================================================= -->
         <section class="border-t border-slate-800 pt-5 flex flex-col gap-5">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-sm font-extrabold text-white tracking-wide">🎮 個人 Record 與 3D 方塊地盤 Result</h3>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <button onclick="openSettingsModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700">⚙️ 目標字數</button>
-                    <button onclick="exportReport()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-2.5 py-1.5 rounded-lg border border-slate-700 font-medium">📥 匯出報告</button>
+                    <button onclick="exportReport()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 font-medium">📝 匯出 TXT</button>
+                    <button onclick="exportPDF()" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg font-extrabold shadow">📄 下載 PDF</button>
                 </div>
             </div>
 
@@ -257,7 +281,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between sm:justify-end gap-3 text-[11px] text-slate-400 shrink-0">
+                    <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 text-[11px] text-slate-400 shrink-0">
                         <span id="save-status" class="text-slate-400">✓ 自動儲存中</span>
                         <button onclick="downloadSaveFile()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700">💾 下載備份</button>
                         <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">
@@ -271,8 +295,11 @@
 
     </main>
 
+    <!-- 隱藏嘅專屬 PDF 輸出排版區（平時隱藏，按「下載 PDF」時自動填入內容並觸發列印/存為 PDF） -->
+    <div id="print-report-area" class="hidden p-8 bg-white text-black"></div>
+
     <!-- 設定目標字數 Modal -->
-    <div id="settings-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+    <div id="settings-modal" class="no-print fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
             <h2 class="text-base font-bold text-white mb-2">⚙️ 設定報告目標字數</h2>
             <p class="text-xs text-slate-400 mb-4">IMechE Professional Review Report 建議為 3,000 - 4,000 字：</p>
@@ -285,7 +312,7 @@
     </div>
 
     <!-- 自訂提示窗 -->
-    <div id="custom-alert-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+    <div id="custom-alert-modal" class="no-print fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl">
             <h3 class="font-bold text-base text-white mb-2" id="alert-title">提示</h3>
             <p class="text-xs text-slate-300 mb-4 leading-relaxed" id="alert-body"></p>
@@ -1235,7 +1262,7 @@
         }
 
         // ==========================================
-        // 6. 匯出、備份與輔助工具
+        // 6. 匯出 TXT、下載 PDF、備份與輔助工具
         // ==========================================
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -1260,6 +1287,69 @@
             a.href = URL.createObjectURL(blob);
             a.download = `IMechE_Report_${new Date().toISOString().slice(0, 10)}.txt`;
             a.click();
+        }
+
+        // 生成企理白底黑字報告並調用瀏覽器儲存為 PDF
+        function exportPDF() {
+            const printArea = document.getElementById('print-report-area');
+            if (!printArea) return;
+
+            const today = new Date().toISOString().slice(0, 10);
+            const totalWords = getTotalWords();
+
+            let recordsHtml = '';
+            if (appState.records.length > 0) {
+                recordsHtml = `
+                    <div class="print-section" style="margin-bottom: 24px; border: 1px solid #d1d5db; padding: 14px; border-radius: 6px;">
+                        <h2 style="font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px;">
+                            Appendix: Engineering Experience Log (${appState.records.length} Items)
+                        </h2>
+                        <ul style="font-size: 12px; line-height: 1.6; padding-left: 18px; margin: 0;">
+                            ${appState.records.map(r => `
+                                <li style="margin-bottom: 6px;">
+                                    <strong>[${r.compLabel || 'Comp ' + r.comp}] ${escapeHtml(r.exp)}</strong> — Collaborated with: ${escapeHtml(r.collab)} | Key Responsibility: ${escapeHtml(r.role)}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            const sectionsHtml = ['A', 'B', 'C', 'D', 'E'].map(k => {
+                const info = compResources[k];
+                const content = (appState.sections[k] || '').trim();
+                const words = countWords(content);
+                const formattedContent = content
+                    ? escapeHtml(content).replace(/\n/g, '<br>')
+                    : '<em style="color: #6b7280;">(No content drafted yet for this competence)</em>';
+
+                return `
+                    <div class="print-section" style="margin-bottom: 22px;">
+                        <h2 style="font-size: 16px; font-weight: bold; color: #111827; border-bottom: 1.5px solid #374151; padding-bottom: 4px; margin-bottom: 10px;">
+                            Competence ${k}: ${info.title} (${info.cnTitle}) <span style="font-size: 12px; font-weight: normal; color: #4b5563;">— ${words} words</span>
+                        </h2>
+                        <div style="font-size: 13px; line-height: 1.75; color: #1f2937; text-align: justify;">
+                            ${formattedContent}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            printArea.innerHTML = `
+                <div style="border-bottom: 2px solid #111827; padding-bottom: 12px; margin-bottom: 20px;">
+                    <h1 style="font-size: 22px; font-weight: bold; margin: 0 0 6px 0;">IMechE Professional Review Report</h1>
+                    <div style="font-size: 12px; color: #4b5563;">
+                        Discipline: Building Services Engineering (BSE) &nbsp;|&nbsp; Date: ${today} &nbsp;|&nbsp; Total Word Count: ${totalWords} / ${appState.targetWords} words
+                    </div>
+                </div>
+                ${sectionsHtml}
+                ${recordsHtml}
+            `;
+
+            // 觸發列印視窗（手機 Safari / 電腦 Chrome 均會顯示「儲存為 PDF / Save as PDF」）
+            setTimeout(() => {
+                window.print();
+            }, 150);
         }
 
         function downloadSaveFile() {
